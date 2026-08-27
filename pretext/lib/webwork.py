@@ -394,11 +394,11 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
     path = problem_element.get("path")
     copied_from = problem_element.get("copied-from")
     copied_from_path = problem_element.get("copied-from-path")
-    pghuman = None
-    pgdense = None
+    pgdynamic = None
+    pgstatic = None
     if origin == "generated":
-        pghuman = problem_element.find("pghuman").text
-        pgdense = problem_element.find("pgdense").text
+        pgdynamic = problem_element.find("pg/dynamic").text
+        pgstatic = problem_element.find("pg/static").text
 
     # the files this problem produces
     written_files = []
@@ -419,7 +419,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
         socket_params = { "problemSeed": seed, "problemUUID": problem }
 
         if origin == 'generated':
-            socket_params["source"] = pgdense
+            socket_params["source"] = pgstatic
         else:
             socket_params["sourceFilePath"] = os.path.join(external_dir, path)
 
@@ -443,7 +443,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
         if origin == "webwork2":
             server_params_source = {"sourceFilePath":path}
         else:
-            server_params_source = {"rawProblemSource":pgdense}
+            server_params_source = {"rawProblemSource":pgstatic}
 
         server_params = {
             "showSolutions": "1",
@@ -470,7 +470,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
         elif origin == "generated":
             log.debug(
                 "server-to-ptx: {}\n{}\n{}\n{}".format(
-                    problem, webwork2_render_rpc, pgdense, ww_reps_dir
+                    problem, webwork2_render_rpc, pgstatic, ww_reps_dir
                 )
             )
 
@@ -547,7 +547,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
         if badness:
             debugging_help = response
             if origin == "generated" and no_compile:
-                debugging_help += "\n" + pghuman
+                debugging_help += "\n" + pgstatic
             raise ValueError(
                 badness_msg.format(
                     path, seed, debugging_help
@@ -893,7 +893,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
                 badness_msg.format(path, seed, badness_tip)
             )
         else:
-            formatted_pg = pghuman
+            formatted_pg = pgdynamic
         pg.text = ET.CDATA("\n" + formatted_pg)
     elif origin == "webwork2":
         pg.set("source", path)
